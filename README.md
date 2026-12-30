@@ -12,7 +12,6 @@ Installing mods from the workshop currently is not supported.
 
 ## Sсreenshots
 ![Launcher screenshot 1](Screenshots/1.png)
-![Launcher screenshot 2](Screenshots/2.png)
 
 ## Installation
 1. Download latest from [releases](https://github.com/Zeon8/HOI4Launcher/releases/)
