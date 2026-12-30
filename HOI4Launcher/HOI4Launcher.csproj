@@ -4,16 +4,12 @@
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ApplicationIcon>Assets/avalonia-logo.ico</ApplicationIcon>
-    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
     <!-- <Folder Include="Models\" /> -->
     <AvaloniaResource Include="Assets\**" />
     <None Remove=".gitignore" />
-  </ItemGroup>
-  <ItemGroup>
-    <TrimmerRootDescriptor Include="Roots.xml" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.2.2" />

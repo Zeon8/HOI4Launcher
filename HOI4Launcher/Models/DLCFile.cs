@@ -29,13 +29,13 @@ public class DlcFile
             return new DlcFile([], []);
 
         var json = File.ReadAllText(DlcLoadFilePath);
-        var file = JsonSerializer.Deserialize<DlcFile>(json)!;
+        var file = JsonSerializer.Deserialize<DlcFile>(json, AppJsonContext.Default.DlcFile)!;
         return file;
     }
 
     public Task SaveAsync()
     {
-        var json = JsonSerializer.Serialize(this);
+        var json = JsonSerializer.Serialize(this, AppJsonContext.Default.DlcFile);
         return File.WriteAllTextAsync(Path.Join(ModsService.GameDataPath + "dlc_load.json"), json);
     }
 }

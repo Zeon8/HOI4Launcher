@@ -10,6 +10,4 @@ public static class PictureUtillity
         var files = Directory.GetFiles(path).Where(f => f.EndsWith(".png") || f.EndsWith(".jpg") || f.EndsWith(".bmp"));
         return files.FirstOrDefault();
     }
-
-
 }

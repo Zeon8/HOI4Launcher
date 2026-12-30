@@ -16,7 +16,7 @@ public class Settings
     {
         if (File.Exists("settings.json"))
         {
-            var settings = JsonSerializer.Deserialize<Settings>(File.ReadAllText("settings.json"));
+            var settings = JsonSerializer.Deserialize(File.ReadAllText("settings.json"), AppJsonContext.Default.Settings);
             if(settings is not null)
                 return settings;
         }
@@ -25,7 +25,8 @@ public class Settings
 
     public void Save()
     {
-        var json = JsonSerializer.Serialize(this);
+        var json = JsonSerializer.Serialize(this, AppJsonContext.Default.Settings);
         File.WriteAllText("settings.json", json);
     }
 }
+
