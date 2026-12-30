@@ -6,7 +6,6 @@ namespace HOI4Launcher.Models;
 public class Settings
 {
     public string GameDirectoryPath { get; set; }
-    public string Language { get; set; } = "Eng";
 
     public Settings(string gameDirectoryPath)
     {

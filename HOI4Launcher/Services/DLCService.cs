@@ -10,18 +10,18 @@ namespace HOI4Launcher.Services;
 public partial class DLCService
 {
     private readonly string _gameDirectory;
-    private readonly DLCFile _file;
+    private readonly DlcFile _file;
 
-    public DLCService(string gameDirectory, DLCFile file)
+    public DLCService(string gameDirectory, DlcFile file)
     {
         _gameDirectory = gameDirectory;
         _file = file;
     }
 
-    public IEnumerable<DLC> LoadDLCs()
+    public IEnumerable<Dlc> LoadDLCs()
     {
-        var dlcs = new List<DLC>();
-        var directory = new DirectoryInfo(Path.Join(_gameDirectory,"/dlc/"));
+        var dlcs = new List<Dlc>();
+        var directory = new DirectoryInfo(Path.Combine(_gameDirectory,"dlc/"));
         foreach (FileInfo file in directory.GetFiles("*.dlc", SearchOption.AllDirectories))
         {
             var text = File.ReadAllText(file.FullName);
@@ -30,10 +30,12 @@ public partial class DLCService
             string category = text.ParseValue("category").FormatCategory();
             string fileName = GetRelativePath(file.FullName);
 
-            var dlc = new DLC(name, category, fileName);
-            dlc.Enabled = !_file.DisabledDLCs.Contains(fileName);
+            string? picture = PictureUtillity.FindPicture(file.Directory!.FullName);
+            var dlc = new Dlc(name, category, fileName, picture)
+            {
+                Enabled = !_file.DisabledDLCs.Contains(fileName)
+            };
 
-            dlc.Picture = PictureUtillity.LoadPicture(file.Directory!.FullName) ?? dlc.Picture;
             dlcs.Add(dlc);
         }
         return dlcs;

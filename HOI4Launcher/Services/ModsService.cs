@@ -12,9 +12,9 @@ public class ModsService
 {
     public readonly static string GameDataPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)+"/Paradox Interactive/Hearts of Iron IV/";
     public readonly static string ModsPath = Path.Join(GameDataPath,"mod/");
-    private readonly DLCFile _file;
+    private readonly DlcFile _file;
 
-    public ModsService(DLCFile file)
+    public ModsService(DlcFile file)
     {
         _file = file;
     }
@@ -23,27 +23,35 @@ public class ModsService
     {
         var mods = new List<Mod>();
         var directory = new DirectoryInfo(ModsPath);
+        if (!directory.Exists)
+            return [];
+
         foreach (var file in directory.GetFiles("*.mod"))
         {
             var text = File.ReadAllText(file.FullName);
             var name = text.ParseValue("name");
             var fileName = "mod/" + file.Name;
-            var mod = new Mod(name, fileName);
+
+            string? picture = null;
+
+            if (text.Contains("path"))
+            {
+                string path = text.ParseValue("path");
+                if (!Directory.Exists(path))
+                    path = Path.Combine(GameDataPath, path);
+
+                picture = path;
+            }
+
+            IEnumerable<string> tags = [];
+            if (text.Contains("tags"))
+                tags = GetTags(text);
+
+            var mod = new Mod(name, fileName, picture, tags);
             mod.Enabled = _file.EnabledMods.Contains(mod.FileName);
             mods.Add(mod);
-
-            if(text.Contains("tags"))
-                mod.Tags = GetTags(text);
-
-            if(text.Contains("path"))
-            {
-                var path = text.ParseValue("path");
-                if (!Directory.Exists(path))
-                    path = Path.Join(GameDataPath, path);
-
-                mod.Picture = PictureUtillity.LoadPicture(path) ?? mod.Picture;
-            }
         }
+
         return mods;
     }
 

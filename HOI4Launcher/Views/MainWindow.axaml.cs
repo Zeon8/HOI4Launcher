@@ -1,12 +1,15 @@
-using System;
-using System.IO;
-using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
 using HOI4Launcher.Models;
 using HOI4Launcher.ViewModels;
-using MessageBox.Avalonia;
-using MessageBox.Avalonia.Enums;
+using MsBox.Avalonia;
+using MsBox.Avalonia.Enums;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace HOI4Launcher.Views;
 
@@ -24,10 +27,15 @@ public partial class MainWindow : Window
             DataContext = new MainWindowViewModel(settings);
         else
         {
-            await MessageBoxManager.GetMessageBoxStandardWindow("Error loading",
-                    "Cannot start launcher without specifying the path to the game directry",
-                    ButtonEnum.Ok, MessageBox.Avalonia.Enums.Icon.Error)
-                    .ShowDialog(this);
+            await MessageBoxManager.GetMessageBoxStandard(new()
+            {
+                ContentTitle = "Error loading",
+                ContentMessage = "Cannot start launcher without specifying the path to the game directry",
+                ButtonDefinitions = ButtonEnum.Ok,
+                Icon = MsBox.Avalonia.Enums.Icon.Error,
+                ShowInCenter = true,
+            }).ShowWindowDialogAsync(this);
+
             Close();
         }
     }
@@ -39,7 +47,7 @@ public partial class MainWindow : Window
             string? path = await GetGameDirectory();
             if (string.IsNullOrWhiteSpace(path))
                 return null;
-            
+
             settings = new Settings(path);
             settings.Save();
         }
@@ -59,28 +67,33 @@ public partial class MainWindow : Window
 
     private async Task<ButtonResult> AskAboutSpecifying()
     {
-        return await MessageBoxManager.GetMessageBoxStandardWindow("Notice",
-            "As you started launcher for first time, please specify path to the game directory",
-            ButtonEnum.OkCancel, MessageBox.Avalonia.Enums.Icon.Folder)
-            .ShowDialog(this);
+        return await MessageBoxManager.GetMessageBoxStandard(new()
+        {
+            ContentTitle = "Notice",
+            ContentMessage = "As you started launcher for first time, please specify path to the game directory",
+            ButtonDefinitions = ButtonEnum.OkCancel,
+            Icon = MsBox.Avalonia.Enums.Icon.Folder
+        }).ShowWindowDialogAsync(this);
     }
 
-    private Task<string?> OpenDialog()
+    private async Task<string?> OpenDialog()
     {
-        var dialog = new OpenFolderDialog()
+        TopLevel topLevel = GetTopLevel(this)!;
+        IReadOnlyList<IStorageFolder> files = await topLevel.StorageProvider.OpenFolderPickerAsync(new()
         {
-            Title = "Select HOI4 folder"
-        };
-        return dialog.ShowAsync(this);
+            Title = "Select HOI4 folder",
+            AllowMultiple = false
+        });
+        return files.FirstOrDefault()?.TryGetLocalPath();
     }
 
     public async void OnSelectDirectoryClicked(object? sender, RoutedEventArgs args)
     {
         string? path = await OpenDialog();
-        if (!string.IsNullOrWhiteSpace(path))
-        {
-            var vm = (MainWindowViewModel)DataContext!;
-            vm.SettingsViewModel.GameDirectoryPath = path;
-        }
+        if (string.IsNullOrWhiteSpace(path))
+            return;
+
+        var vm = (MainWindowViewModel)DataContext!;
+        vm.SettingsViewModel.GameDirectoryPath = path;
     }
 }

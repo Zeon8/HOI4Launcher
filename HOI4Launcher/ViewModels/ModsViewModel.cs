@@ -1,7 +1,5 @@
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
-using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using HOI4Launcher.Models;
 using HOI4Launcher.Services;
@@ -11,8 +9,9 @@ namespace HOI4Launcher.ViewModels;
 public partial class ModsViewModel : ViewModelBase
 {
     private readonly ModsService _modsService;
+    private IEnumerable<Mod> _mods = [];
 
-    public ModsViewModel(DLCFile dlcFile)
+    public ModsViewModel(DlcFile dlcFile)
     {
         _modsService = new ModsService(dlcFile);
         _mods = _modsService.LoadMods();
@@ -22,18 +21,16 @@ public partial class ModsViewModel : ViewModelBase
     {
         get
         {
-            if(string.IsNullOrWhiteSpace(_searchText))
+            if (string.IsNullOrWhiteSpace(SearchText))
                 return _mods;
             else
-                return _mods.Where(mod => mod.Name.StartsWith(_searchText, true, null));
+                return _mods.Where(mod => mod.Name.StartsWith(SearchText, true, null));
         }
     }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowedMods))]
-    private string? _searchText;
-
-    private IEnumerable<Mod> _mods;
+    public partial string? SearchText { get; set; }
 
     public IEnumerable<string> GetEnabledMods()
     {

@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -9,16 +8,14 @@ namespace HOI4Launcher.ViewModels;
 
 public partial class DLCViewModel : ViewModelBase
 {
-    public DLCViewModel(string gameDirectory, DLCFile dlcFile)
+    public DLCViewModel(string gameDirectory, DlcFile dlcFile)
     {
         var dlcsService = new DLCService(gameDirectory, dlcFile);
-        _DLCs = dlcsService.LoadDLCs().ToList();
+        DLCs = dlcsService.LoadDLCs().ToList();
     }
 
-    [ObservableProperty] private IEnumerable<DLC> _DLCs;
+    [ObservableProperty] 
+    public partial IEnumerable<Dlc> DLCs { get; set; }
 
-    public IEnumerable<string> GetDisabledDLCs()
-    {
-        return _DLCs.Where(dlc => !dlc.Enabled).Select(dlc => dlc.FileName);
-    }
+    public IEnumerable<string> GetDisabledDLCs() => DLCs.Where(dlc => !dlc.Enabled).Select(dlc => dlc.FileName);
 }

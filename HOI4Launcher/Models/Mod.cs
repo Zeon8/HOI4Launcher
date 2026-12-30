@@ -1,27 +1,24 @@
-using System;
-using System.Collections;
 using System.Collections.Generic;
-using Avalonia;
-using Avalonia.Controls;
-using Avalonia.Media.Imaging;
-using Avalonia.Platform;
-using HOI4Launcher.Utility;
 
 namespace HOI4Launcher.Models;
 
 public class Mod
 {
-    public Mod(string name, string fileName)
+    public string Name { get; }
+
+    public string FileName { get; }
+
+    public string? Picture { get; }
+
+    public IEnumerable<string>? Tags { get; }
+
+    public bool Enabled { get; set; }
+
+    public Mod(string name, string fileName, string? picture, IEnumerable<string>? tags)
     {
         Name = name;
         FileName = fileName;
+        Picture = picture;
+        Tags = tags;
     }
-
-    public string Name { get; set; }
-
-    public string FileName { get; set; }
-    public bool Enabled { get; set; }
-    public Bitmap Picture { get; set; } = PictureUtillity.LoadStandardPicture();
-    public IEnumerable<string>? Tags { get; set; }
-
 }

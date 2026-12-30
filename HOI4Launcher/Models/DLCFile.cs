@@ -7,14 +7,8 @@ using HOI4Launcher.Services;
 
 namespace HOI4Launcher.Models;
 
-public class DLCFile
+public class DlcFile
 {
-    public DLCFile(IEnumerable<string> enabledMods, IEnumerable<string> disabledDLCs)
-    {
-        EnabledMods = enabledMods;
-        DisabledDLCs = disabledDLCs;
-    }
-
     [JsonPropertyName("enabled_mods")]
     public IEnumerable<string> EnabledMods { get; set; }
 
@@ -23,18 +17,23 @@ public class DLCFile
 
     private static readonly string DlcLoadFilePath = ModsService.GameDataPath + "dlc_load.json";
 
-    public static DLCFile? Read()
+    public DlcFile(IEnumerable<string> enabledMods, IEnumerable<string> disabledDLCs)
     {
-        if (File.Exists(DlcLoadFilePath))
-        {
-            var json = File.ReadAllText(DlcLoadFilePath);
-            var file = JsonSerializer.Deserialize<DLCFile>(json)!;
-            return file;
-        }
-        return null;
+        EnabledMods = enabledMods;
+        DisabledDLCs = disabledDLCs;
     }
 
-    public Task Save()
+    public static DlcFile ReadAsync()
+    {
+        if (!File.Exists(DlcLoadFilePath))
+            return new DlcFile([], []);
+
+        var json = File.ReadAllText(DlcLoadFilePath);
+        var file = JsonSerializer.Deserialize<DlcFile>(json)!;
+        return file;
+    }
+
+    public Task SaveAsync()
     {
         var json = JsonSerializer.Serialize(this);
         return File.WriteAllTextAsync(Path.Join(ModsService.GameDataPath + "dlc_load.json"), json);

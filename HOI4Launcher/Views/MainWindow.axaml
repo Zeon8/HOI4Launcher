@@ -2,6 +2,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:HOI4Launcher.ViewModels"
         xmlns:views="using:HOI4Launcher.Views"
+        xmlns:models="using:HOI4Launcher.Models"
+        xmlns:converters="using:HOI4Launcher.Converters"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
@@ -11,7 +13,12 @@
         Width="350"
         Height="488"
         WindowStartupLocation="CenterScreen"
+        x:DataType="{x:Type vm:MainWindowViewModel}"
         >
+
+  <Window.Resources>
+    <converters:ItemPictureConverter x:Key="itemPictureConverter"/>
+  </Window.Resources>
 
     <DockPanel>
        <Button Content="PLAY" Background="Green" FontSize="18" FontWeight="Bold"
@@ -36,15 +43,15 @@
                             <CheckBox Content="Show tags" Name="TagsBox" IsChecked="True"/>
                             <CheckBox Content="Show pictures" Name="PicturesBox" IsChecked="True"/>
                         </StackPanel>
-                        <ListBox DockPanel.Dock="Bottom" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Items="{Binding ShowedMods}">
+                        <ListBox DockPanel.Dock="Bottom" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ItemsSource="{Binding ShowedMods}">
                             <ListBox.ItemTemplate>
-                                <DataTemplate>
+                                <DataTemplate x:DataType="{x:Type models:Mod}">
                                     <CheckBox IsChecked="{Binding Enabled}" >
                                         <StackPanel Orientation="Horizontal">
-                                            <Image Source="{Binding Picture}" Width="64" Height="64" IsVisible="{Binding #PicturesBox.IsChecked}"/>
+                                            <Image Source="{Binding Picture, Converter={StaticResource itemPictureConverter}}" Width="64" Height="64" IsVisible="{Binding #PicturesBox.IsChecked}"/>
                                             <StackPanel Margin="5,0" Spacing="5">
                                                 <TextBlock Text="{Binding Name}" FontSize="14"/>
-                                                <ItemsControl Items="{Binding Tags}" IsVisible="{Binding #TagsBox.IsChecked}">
+                                                <ItemsControl ItemsSource="{Binding Tags}" IsVisible="{Binding #TagsBox.IsChecked}">
                                                     <ItemsControl.ItemsPanel>
                                                         <ItemsPanelTemplate>
                                                             <StackPanel Spacing="4" Orientation="Horizontal"/>
@@ -67,12 +74,12 @@
                     </DockPanel>
                 </TabItem>
                 <TabItem Header="DLCs">
-                    <ListBox DataContext="{Binding DLCViewModel}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Items="{Binding DLCs}">
+                    <ListBox DataContext="{Binding DLCViewModel}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ItemsSource="{Binding DLCs}">
                         <ListBox.ItemTemplate>
-                            <DataTemplate>
+                            <DataTemplate x:DataType="{x:Type models:Dlc}">
                                 <CheckBox IsChecked="{Binding Enabled}">
                                     <StackPanel Orientation="Horizontal">
-                                        <Image Source="{Binding Picture}" Height="64" Width="64"/>
+                                        <Image Source="{Binding Picture, Converter={StaticResource itemPictureConverter}}" Height="64" Width="64"/>
                                         <StackPanel Orientation="Vertical" Margin="5,0">
                                             <TextBlock Text="{Binding Name}" FontSize="14"/>
                                             <TextBlock Text="{Binding Category}" Foreground="Gray"/>
@@ -83,7 +90,7 @@
                         </ListBox.ItemTemplate>
                     </ListBox>
                 </TabItem>
-                <TabItem Header="Setting">
+                <TabItem Header="Settings">
                     <Grid DataContext="{Binding SettingsViewModel}">
                         <StackPanel HorizontalAlignment="Stretch">
                             <TextBlock Text="Game directory" />
